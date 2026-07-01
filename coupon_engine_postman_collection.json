@@ -1,0 +1,258 @@
+{
+	"info": {
+		"_postman_id": "a7e671b2-132d-45bc-8a71-d419356ef2eb",
+		"name": "Coupon Engine API Collection",
+		"description": "Collection of requests to test the Coupon & Discount Engine checkout endpoints.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Apply Single Flat Coupon (WELCOME10)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"userId\": 1,\n  \"couponCodes\": [\"WELCOME10\"],\n  \"originalAmount\": 50.00,\n  \"category\": \"Electronics\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8081/api/checkout",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"api",
+						"checkout"
+					]
+				},
+				"description": "Applies a flat $10.00 discount on a $50.00 order. Expected final amount: $40.00."
+			},
+			"response": []
+		},
+		{
+			"name": "Apply Percentage Coupon (SUMMER20)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"userId\": 1,\n  \"couponCodes\": [\"SUMMER20\"],\n  \"originalAmount\": 150.00,\n  \"category\": \"Books\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8081/api/checkout",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"api",
+						"checkout"
+					]
+				},
+				"description": "Applies a 20% discount on a $150.00 order. Expected discount: $30.00, final amount: $120.00."
+			},
+			"response": []
+		},
+		{
+			"name": "Apply Conditional Coupon - Success (ELECT15)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"userId\": 1,\n  \"couponCodes\": [\"ELECT15\"],\n  \"originalAmount\": 120.00,\n  \"category\": \"Electronics\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8081/api/checkout",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"api",
+						"checkout"
+					]
+				},
+				"description": "Applies a conditional $15.00 discount. Meets both minimum order value ($100.00) and product category ('Electronics'). Expected final: $105.00."
+			},
+			"response": []
+		},
+		{
+			"name": "Apply Conditional Coupon - Fail Category",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"userId\": 1,\n  \"couponCodes\": [\"ELECT15\"],\n  \"originalAmount\": 120.00,\n  \"category\": \"Books\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8081/api/checkout",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"api",
+						"checkout"
+					]
+				},
+				"description": "Fails because category is 'Books' but coupon is restricted to 'Electronics'. Expected response: 400 Bad Request with CategoryNotApplicableException details."
+			},
+			"response": []
+		},
+		{
+			"name": "Apply Conditional Coupon - Fail Min Amount",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"userId\": 1,\n  \"couponCodes\": [\"ELECT15\"],\n  \"originalAmount\": 80.00,\n  \"category\": \"Electronics\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8081/api/checkout",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"api",
+						"checkout"
+					]
+				},
+				"description": "Fails because order amount ($80.00) is less than the required minimum ($100.00). Expected response: 400 Bad Request."
+			},
+			"response": []
+		},
+		{
+			"name": "Apply Multiple Combinable Coupons",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"userId\": 1,\n  \"couponCodes\": [\"WELCOME10\", \"SUMMER20\"],\n  \"originalAmount\": 100.00,\n  \"category\": \"Electronics\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8081/api/checkout",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"api",
+						"checkout"
+					]
+				},
+				"description": "Applies WELCOME10 ($10 flat) then SUMMER20 (20% off remaining). Order total: $100 -> step 1: $90 -> step 2: $72. Expected total discount: $28.00."
+			},
+			"response": []
+		},
+		{
+			"name": "Apply Non-Combinable Coupon (Fail)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"userId\": 1,\n  \"couponCodes\": [\"WELCOME10\", \"SINGLEUSE\"],\n  \"originalAmount\": 150.00,\n  \"category\": \"Electronics\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8081/api/checkout",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"api",
+						"checkout"
+					]
+				},
+				"description": "Fails because one of the coupons applied (e.g. SINGLEUSE or another) may be non-combinable with others. Expected response: 400 Bad Request with CouponCombinationException."
+			},
+			"response": []
+		},
+		{
+			"name": "Apply Expired Coupon (Fail)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"userId\": 1,\n  \"couponCodes\": [\"EXPIRED5\"],\n  \"originalAmount\": 50.00,\n  \"category\": \"Electronics\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8081/api/checkout",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"api",
+						"checkout"
+					]
+				},
+				"description": "Fails because the coupon has expired. Expected response: 400 Bad Request with CouponExpiredException."
+			},
+			"response": []
+		}
+	]
+}
